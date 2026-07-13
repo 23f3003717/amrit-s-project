@@ -1,0 +1,791 @@
+<!-- You V Nails · Birthday Spin & Win — Full Campaign App -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+<style>
+  :root{
+    --ivory:#FFF9F6; --blush:#F6D9D2; --blush-deep:#E8B4AE;
+    --rose-gold:#B76E79; --rose-gold-light:#D89AA3;
+    --gold:#C9A66B; --gold-light:#E6CFA0;
+    --espresso:#3B2C2A; --espresso-soft:#6E5A57;
+    --white:#FFFFFF; --green:#5E8B6B; --red:#C0564F;
+    --shadow: 0 20px 50px -20px rgba(59,44,42,0.35);
+  }
+  *{box-sizing:border-box;}
+  .yvn-root{font-family:'Poppins',sans-serif;color:var(--espresso);position:relative;min-height:100vh;}
+  .yvn-app{
+    background:radial-gradient(circle at 50% -10%, var(--blush) 0%, transparent 55%), linear-gradient(180deg,var(--ivory) 0%,#FDF3EF 100%);
+    min-height:100vh; display:flex; justify-content:center; padding:26px 16px 40px; position:relative; overflow:hidden;
+  }
+  .yvn-card{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;}
+  .yvn-eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--rose-gold);font-weight:600;display:flex;align-items:center;gap:8px;cursor:default;user-select:none;margin-top:4px;}
+  .yvn-eyebrow .dot{width:4px;height:4px;border-radius:50%;background:var(--gold);}
+  .yvn-headline{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:600;line-height:1.02;margin:10px 0 4px;background:linear-gradient(100deg,var(--rose-gold) 10%,var(--gold) 50%,var(--rose-gold-light) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center;}
+  .yvn-sub{font-size:13.5px;color:var(--espresso-soft);text-align:center;margin-bottom:22px;letter-spacing:0.2px;}
+  .yvn-badge{font-size:10.5px;letter-spacing:1px;background:var(--white);border:1px solid var(--blush-deep);color:var(--rose-gold);padding:5px 12px;border-radius:20px;font-weight:600;margin-bottom:6px;}
+
+  .yvn-hero-card{background:var(--white);border-radius:26px;box-shadow:var(--shadow);padding:30px 24px;width:100%;text-align:center;border:1px solid rgba(201,166,107,0.25);position:relative;overflow:hidden;}
+  .yvn-hero-icon{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,var(--gold-light),var(--rose-gold));display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px -8px rgba(183,110,121,.55);}
+  .yvn-hero-icon svg{width:30px;height:30px;color:#fff;}
+  .yvn-hero-card h1{font-family:'Cormorant Garamond',serif;font-size:26px;margin:0 0 8px;}
+  .yvn-hero-card p{font-size:13px;color:var(--espresso-soft);line-height:1.6;margin:0 0 22px;}
+  .yvn-cta{font-family:'Poppins';font-weight:600;font-size:15px;letter-spacing:1.2px;text-transform:uppercase;color:#fff;background:linear-gradient(100deg,var(--rose-gold),var(--gold));border:none;border-radius:40px;padding:16px 44px;cursor:pointer;box-shadow:0 12px 24px -10px rgba(183,110,121,.6);transition:transform .15s ease,opacity .2s ease;width:100%;}
+  .yvn-cta:active{transform:scale(.97);}
+  .yvn-cta:disabled{opacity:.5;cursor:not-allowed;}
+  .yvn-cta-ghost{background:var(--white);color:var(--rose-gold);border:1.5px solid var(--rose-gold-light);box-shadow:none;}
+
+  .yvn-countdown{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;}
+  .yvn-countdown div{background:var(--blush);border-radius:10px;padding:8px 10px;min-width:48px;text-align:center;}
+  .yvn-countdown div b{display:block;font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--rose-gold);}
+  .yvn-countdown div span{font-size:8.5px;letter-spacing:.5px;color:var(--espresso-soft);}
+
+  .screen{width:100%;display:flex;flex-direction:column;align-items:center;}
+  .hidden{display:none !important;}
+
+  /* WHEEL */
+  .yvn-wheel-wrap{position:relative;width:340px;height:340px;margin:10px 0 30px;}
+  .yvn-pointer{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:40px;height:52px;z-index:5;filter:drop-shadow(0 4px 6px rgba(59,44,42,.35));}
+  .yvn-rim{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,var(--gold-light),var(--gold),var(--rose-gold),var(--gold),var(--gold-light));padding:10px;box-shadow:var(--shadow),inset 0 2px 4px rgba(255,255,255,.6);}
+  .yvn-rim-inner{width:100%;height:100%;border-radius:50%;background:var(--white);padding:6px;box-shadow:inset 0 0 0 1px rgba(201,166,107,.4);}
+  .yvn-wheel{width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;transform:rotate(0deg);transition:transform 4.2s cubic-bezier(.13,.85,.13,1);box-shadow:inset 0 0 30px rgba(59,44,42,.08);}
+  .yvn-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold-light),var(--gold) 55%,var(--rose-gold) 100%);box-shadow:0 3px 10px rgba(59,44,42,.35),inset 0 1px 2px rgba(255,255,255,.6);z-index:4;display:flex;align-items:center;justify-content:center;}
+  .yvn-hub svg{width:26px;height:26px;}
+
+  .yvn-stat{display:none;}
+  .yvn-stat b{color:var(--rose-gold);font-weight:600;}
+  .yvn-footer-note{margin-top:30px;font-size:10.5px;color:#c9b6b0;text-align:center;letter-spacing:.3px;}
+
+  /* MODAL */
+  .yvn-overlay{position:fixed;inset:0;background:rgba(59,44,42,.55);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:50;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s ease;}
+  .yvn-overlay.show{opacity:1;pointer-events:all;}
+  .yvn-modal{background:var(--ivory);border-radius:22px;padding:32px 26px 26px;max-width:360px;width:100%;text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.4);position:relative;transform:translateY(14px) scale(.96);transition:transform .3s ease;border:1px solid rgba(201,166,107,.35);max-height:88vh;overflow-y:auto;}
+  .yvn-overlay.show .yvn-modal{transform:translateY(0) scale(1);}
+  .yvn-modal-icon{width:60px;height:60px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,var(--gold-light),var(--rose-gold));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px -6px rgba(183,110,121,.55);}
+  .yvn-modal-icon svg{width:28px;height:28px;color:#fff;}
+  .yvn-modal h2{font-family:'Cormorant Garamond',serif;font-size:28px;margin:0 0 4px;}
+  .yvn-modal .prize{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;color:var(--rose-gold);margin:2px 0 12px;}
+  .yvn-modal p{font-size:12.5px;color:var(--espresso-soft);line-height:1.55;margin:0 0 14px;}
+  .yvn-code-box{background:#fff;border:1.5px dashed var(--rose-gold-light);border-radius:14px;padding:14px;margin-bottom:16px;}
+  .yvn-code-box span{display:block;font-size:9.5px;letter-spacing:1.5px;color:var(--espresso-soft);text-transform:uppercase;margin-bottom:4px;}
+  .yvn-code-box b{font-family:'Cormorant Garamond',serif;font-size:26px;letter-spacing:2px;color:var(--espresso);}
+  .yvn-code-meta{display:flex;justify-content:space-between;font-size:10.5px;color:var(--espresso-soft);margin-top:8px;padding-top:8px;border-top:1px dashed #eadfda;}
+  .yvn-modal-actions{display:flex;flex-direction:column;gap:8px;}
+  .yvn-btn-outline{font-family:'Poppins';font-weight:600;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--rose-gold);background:#fff;border:1.5px solid var(--rose-gold-light);border-radius:30px;padding:12px 20px;cursor:pointer;}
+  .yvn-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:22px;}
+  .yvn-confetti span{position:absolute;top:-10%;width:7px;height:12px;opacity:.9;animation:yvn-fall 2.6s ease-in forwards;}
+  @keyframes yvn-fall{to{transform:translateY(420px) rotate(400deg);opacity:0;}}
+
+  .yvn-soldout,.yvn-claimed{width:290px;background:var(--white);border-radius:22px;padding:38px 24px;text-align:center;box-shadow:var(--shadow);border:1px solid rgba(201,166,107,.3);margin:16px 0 30px;}
+  .yvn-soldout svg,.yvn-claimed svg{width:40px;height:40px;color:var(--rose-gold);margin-bottom:14px;}
+  .yvn-soldout h3,.yvn-claimed h3{font-family:'Cormorant Garamond',serif;font-size:23px;margin:0 0 8px;}
+  .yvn-soldout p,.yvn-claimed p{font-size:12.5px;color:var(--espresso-soft);line-height:1.6;margin:0;}
+
+  /* corner links */
+  .yvn-corner-links{display:flex;gap:14px;margin-top:18px;}
+  .yvn-corner-links button{background:none;border:none;font-size:10.5px;color:#c9b6b0;letter-spacing:.4px;cursor:pointer;text-decoration:underline;font-family:'Poppins';}
+
+  /* STAFF / ADMIN GATES */
+  .yvn-gate-panel{background:var(--white);border-radius:18px;padding:26px;max-width:320px;width:100%;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);}
+  .yvn-gate-panel h3{font-family:'Cormorant Garamond',serif;font-size:22px;margin:0 0 14px;}
+  .yvn-gate-panel input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--blush-deep);font-family:'Poppins';font-size:14px;margin-bottom:12px;text-align:center;letter-spacing:1px;}
+  .yvn-gate-panel .row{display:flex;gap:10px;}
+  .yvn-gate-panel button{flex:1;padding:11px;border-radius:12px;border:none;font-family:'Poppins';font-weight:600;font-size:12.5px;cursor:pointer;}
+  .yvn-btn-cancel{background:var(--blush);color:var(--espresso);}
+  .yvn-btn-go{background:var(--rose-gold);color:#fff;}
+
+  /* STAFF REDEMPTION PANEL */
+  .yvn-staff-panel{background:var(--white);border-radius:20px;padding:26px;max-width:380px;width:100%;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);max-height:88vh;overflow-y:auto;}
+  .yvn-staff-panel h3{font-family:'Cormorant Garamond',serif;font-size:22px;margin:0 0 4px;}
+  .yvn-staff-panel .hint{font-size:11.5px;color:var(--espresso-soft);margin-bottom:14px;}
+  .yvn-result{border-radius:14px;padding:16px;margin-top:14px;font-size:13px;}
+  .yvn-result.valid{background:#eaf3ec;border:1px solid var(--green);color:#345a3d;}
+  .yvn-result.used{background:#f7e9e7;border:1px solid var(--red);color:#7a3833;}
+  .yvn-result.notfound{background:#f3f0ee;border:1px solid #c9b6b0;color:var(--espresso-soft);}
+
+  /* ADMIN DASHBOARD */
+  .yvn-admin-overlay{position:fixed;inset:0;background:var(--ivory);z-index:70;overflow-y:auto;padding:0;display:none;}
+  .yvn-admin-overlay.show{display:block;}
+  .yvn-admin-overlay.dark{background:#241c1b;color:#f2e9e5;}
+  .yvn-admin-header{position:sticky;top:0;background:inherit;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(201,166,107,.25);}
+  .yvn-admin-header h2{font-family:'Cormorant Garamond',serif;font-size:22px;margin:0;}
+  .yvn-admin-header .actions{display:flex;gap:10px;}
+  .yvn-icon-btn{background:none;border:1px solid var(--rose-gold-light);color:var(--rose-gold);border-radius:10px;padding:8px 12px;font-size:12px;cursor:pointer;font-family:'Poppins';font-weight:600;}
+  .yvn-admin-overlay.dark .yvn-icon-btn{color:var(--gold-light);border-color:var(--gold);}
+  .yvn-tabs{display:flex;gap:6px;padding:12px 20px;overflow-x:auto;border-bottom:1px solid rgba(201,166,107,.15);}
+  .yvn-tab{flex:none;padding:9px 16px;border-radius:20px;font-size:12.5px;font-weight:600;background:var(--blush);color:var(--espresso);border:none;cursor:pointer;white-space:nowrap;}
+  .yvn-tab.active{background:linear-gradient(100deg,var(--rose-gold),var(--gold));color:#fff;}
+  .yvn-admin-overlay.dark .yvn-tab{background:#3a2e2c;color:#e8dbd6;}
+  .yvn-admin-body{padding:18px 20px 60px;max-width:900px;margin:0 auto;}
+  .yvn-admin-tabpane{display:none;}
+  .yvn-admin-tabpane.active{display:block;}
+  .yvn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px;}
+  .yvn-stat-card{background:var(--white);border-radius:16px;padding:16px;border:1px solid rgba(201,166,107,.2);}
+  .yvn-admin-overlay.dark .yvn-stat-card{background:#2f2523;border-color:#4a3a37;}
+  .yvn-stat-card .num{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--rose-gold);}
+  .yvn-stat-card .lbl{font-size:10.5px;letter-spacing:.4px;color:var(--espresso-soft);text-transform:uppercase;}
+  .yvn-admin-overlay.dark .yvn-stat-card .lbl{color:#c9b6b0;}
+  .yvn-panel-box{background:var(--white);border-radius:16px;padding:18px;border:1px solid rgba(201,166,107,.2);margin-bottom:18px;}
+  .yvn-admin-overlay.dark .yvn-panel-box{background:#2f2523;border-color:#4a3a37;}
+  .yvn-panel-box h4{font-family:'Cormorant Garamond',serif;font-size:18px;margin:0 0 12px;}
+  .yvn-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;}
+  .yvn-bar-row .lbl{width:100px;flex:none;}
+  .yvn-bar-track{flex:1;background:var(--blush);border-radius:6px;height:10px;overflow:hidden;}
+  .yvn-admin-overlay.dark .yvn-bar-track{background:#3a2e2c;}
+  .yvn-bar-fill{height:100%;background:linear-gradient(90deg,var(--rose-gold),var(--gold));}
+  .yvn-bar-row .num{width:70px;text-align:right;flex:none;font-weight:600;}
+  table.yvn-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  table.yvn-table th{text-align:left;padding:8px 6px;color:var(--espresso-soft);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid rgba(201,166,107,.25);}
+  table.yvn-table td{padding:8px 6px;border-bottom:1px dashed #eadfda;}
+  .yvn-admin-overlay.dark table.yvn-table td{border-bottom-color:#4a3a37;}
+  .yvn-pill{padding:3px 9px;border-radius:12px;font-size:10.5px;font-weight:600;}
+  .yvn-pill.redeemed{background:#eaf3ec;color:#345a3d;}
+  .yvn-pill.pending{background:#faf0e5;color:#8a6d3f;}
+  .yvn-search{width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--blush-deep);font-family:'Poppins';font-size:13px;margin-bottom:14px;}
+  .yvn-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px dashed #eadfda;font-size:13px;}
+  .yvn-switch{position:relative;width:42px;height:24px;background:var(--blush);border-radius:20px;cursor:pointer;border:none;}
+  .yvn-switch.on{background:var(--rose-gold);}
+  .yvn-switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s ease;}
+  .yvn-switch.on::after{transform:translateX(18px);}
+  #yvnQrBox{display:flex;flex-direction:column;align-items:center;gap:14px;}
+  #yvnQrCanvasWrap{background:#fff;padding:14px;border-radius:18px;border:2px solid var(--gold);position:relative;}
+  .yvn-qr-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .yvn-qr-actions button{font-family:'Poppins';font-size:12px;font-weight:600;padding:10px 16px;border-radius:10px;border:1.5px solid var(--rose-gold-light);background:#fff;color:var(--rose-gold);cursor:pointer;}
+  .yvn-link-box{display:flex;gap:8px;align-items:center;background:var(--blush);border-radius:10px;padding:10px 12px;font-size:11px;word-break:break-all;}
+  .yvn-admin-overlay.dark .yvn-link-box{background:#3a2e2c;}
+  .yvn-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--espresso);color:#fff;padding:11px 20px;border-radius:30px;font-size:12.5px;z-index:90;opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;}
+  .yvn-toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+  .yvn-empty{text-align:center;padding:30px 10px;color:var(--espresso-soft);font-size:12.5px;}
+  .yvn-danger-zone{border:1.5px dashed var(--red);border-radius:14px;padding:16px;}
+  .yvn-danger-zone button{background:var(--red);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-family:'Poppins';font-weight:600;font-size:12px;cursor:pointer;}
+  canvas{max-width:100%;}
+
+  @media (max-width:400px){.yvn-wheel-wrap{width:300px;height:300px;}.yvn-headline{font-size:34px;}}
+</style>
+
+<div class="yvn-root">
+  <div class="yvn-app">
+    <div class="yvn-card">
+      <div class="yvn-eyebrow" id="yvnLogo"><span class="dot"></span> YOU V NAILS &middot; BIRTHDAY CELEBRATION <span class="dot"></span></div>
+      <div class="yvn-headline">Spin &amp; Win</div>
+      <div class="yvn-sub">Every spin wins a birthday treat &mdash; up to 50% off</div>
+      <div id="yvnCountdownWrap"></div>
+
+      <!-- LANDING -->
+      <div class="screen" id="screen-landing">
+        <div class="yvn-hero-card">
+          <div class="yvn-hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div>
+          <h1>Happy Birthday, You V Nails!</h1>
+          <p>Spin the birthday wheel and win up to 50% OFF. No login, no forms &mdash; just one tap to play.</p>
+          <button class="yvn-cta" id="startSpinBtn">Start Spin</button>
+        </div>
+      </div>
+
+      <!-- WHEEL -->
+      <div class="screen hidden" id="screen-wheel">
+        <div id="yvnWheelHost"></div>
+        <div class="yvn-stat" id="yvnStat"></div>
+      </div>
+
+      <!-- ALREADY CLAIMED -->
+      <div class="screen hidden" id="screen-claimed">
+        <div class="yvn-claimed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <h3>Already Claimed</h3>
+          <p>You have already claimed your birthday reward. Show your redemption code to our team at checkout.</p>
+        </div>
+        <button class="yvn-cta yvn-cta-ghost" id="viewMyCodeBtn" style="max-width:260px;">View My Code</button>
+      </div>
+
+      <!-- SOLD OUT -->
+      <div class="screen hidden" id="screen-outofstock">
+        <div class="yvn-soldout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+          <h3>All Rewards Claimed</h3>
+          <p>All birthday rewards have been claimed. Thank you for celebrating with You V Nails!</p>
+        </div>
+      </div>
+
+      <div class="yvn-corner-links">
+        <button id="staffBtn">Staff Redemption</button>
+        <button id="adminBtn">Admin</button>
+      </div>
+      <div class="yvn-footer-note">Show your screen at checkout to redeem your reward</div>
+    </div>
+  </div>
+</div>
+
+<!-- WIN MODAL -->
+<div class="yvn-overlay" id="yvnOverlay">
+  <div class="yvn-modal" id="yvnModal">
+    <div class="yvn-confetti" id="yvnConfetti"></div>
+    <div class="yvn-modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div>
+    <h2>Congratulations!</h2>
+    <div class="prize" id="yvnPrizeText">You won 20% OFF</div>
+    <div class="yvn-code-box">
+      <span>Your Redemption Code</span>
+      <b id="yvnCodeText">YVN-000000</b>
+      <div class="yvn-code-meta"><span id="yvnCodeDate">Today</span><span id="yvnCodeValid">Valid at checkout</span></div>
+    </div>
+    <p>Show this screen to our team at the counter to claim your birthday reward.</p>
+    <div class="yvn-modal-actions">
+      <button class="yvn-btn-outline" id="yvnShareBtn">Share / Download Reward</button>
+      <button class="yvn-cta" onclick="yvnCloseModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF GATE -->
+<div class="yvn-overlay" id="staffGateOverlay">
+  <div class="yvn-gate-panel">
+    <h3>Staff Access</h3>
+    <input type="password" id="staffPassInput" placeholder="Staff passcode">
+    <div class="row"><button class="yvn-btn-cancel" id="staffGateCancel">Cancel</button><button class="yvn-btn-go" id="staffGateGo">Enter</button></div>
+  </div>
+</div>
+
+<!-- STAFF REDEMPTION PANEL -->
+<div class="yvn-overlay" id="staffPanelOverlay">
+  <div class="yvn-staff-panel">
+    <h3>Redeem Reward</h3>
+    <div class="hint">Enter the customer's redemption code to verify and mark it redeemed.</div>
+    <input type="text" class="yvn-search" id="redeemCodeInput" placeholder="e.g. YVN-847392" style="text-transform:uppercase;">
+    <button class="yvn-cta" id="redeemCheckBtn">Check Code</button>
+    <div id="redeemResult"></div>
+    <button class="yvn-btn-outline" style="margin-top:16px;width:100%;" id="staffPanelClose">Close</button>
+  </div>
+</div>
+
+<!-- ADMIN GATE -->
+<div class="yvn-overlay" id="adminGateOverlay">
+  <div class="yvn-gate-panel">
+    <h3>Admin Access</h3>
+    <input type="password" id="adminPassInput" placeholder="Admin passcode">
+    <div class="row"><button class="yvn-btn-cancel" id="adminGateCancel">Cancel</button><button class="yvn-btn-go" id="adminGateGo">Enter</button></div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="yvn-admin-overlay" id="adminOverlay">
+  <div class="yvn-admin-header">
+    <h2>Campaign Dashboard</h2>
+    <div class="actions">
+      <button class="yvn-icon-btn" id="darkModeToggle">Dark Mode</button>
+      <button class="yvn-icon-btn" id="adminCloseBtn">Close</button>
+    </div>
+  </div>
+  <div class="yvn-tabs">
+    <button class="yvn-tab active" data-tab="overview">Overview</button>
+    <button class="yvn-tab" data-tab="inventory">Inventory</button>
+    <button class="yvn-tab" data-tab="winners">Winners</button>
+    <button class="yvn-tab" data-tab="qr">QR Code</button>
+    <button class="yvn-tab" data-tab="settings">Campaign</button>
+  </div>
+  <div class="yvn-admin-body">
+    <div class="yvn-admin-tabpane active" id="tab-overview">
+      <div class="yvn-grid" id="overviewStats"></div>
+      <div class="yvn-panel-box"><h4>Prize Distribution</h4><canvas id="prizeChart" height="200"></canvas></div>
+      <div class="yvn-panel-box"><h4>Activity — Last 24 Hours</h4><canvas id="activityChart" height="180"></canvas></div>
+      <div class="yvn-panel-box"><h4>Today's Winners</h4><div id="todayWinners"></div></div>
+    </div>
+    <div class="yvn-admin-tabpane" id="tab-inventory">
+      <div class="yvn-panel-box"><h4>Remaining Stock by Tier</h4><div id="inventoryBars"></div></div>
+      <div class="yvn-panel-box"><h4>Top Devices / Browsers</h4><div id="deviceStats"></div></div>
+    </div>
+    <div class="yvn-admin-tabpane" id="tab-winners">
+      <div class="yvn-panel-box">
+        <h4>Winner History</h4>
+        <input type="text" class="yvn-search" id="winnerSearch" placeholder="Search by code or tier...">
+        <button class="yvn-icon-btn" id="exportCsvBtn" style="margin-bottom:12px;">Export CSV</button>
+        <div style="overflow-x:auto;"><table class="yvn-table" id="winnersTable"></table></div>
+      </div>
+    </div>
+    <div class="yvn-admin-tabpane" id="tab-qr">
+      <div class="yvn-panel-box" id="yvnQrBox">
+        <div id="yvnQrCanvasWrap"><div id="yvnQrTarget"></div></div>
+        <div class="yvn-link-box"><span id="campaignLinkText"></span></div>
+        <div class="yvn-qr-actions">
+          <button id="downloadPngBtn">Download PNG</button>
+          <button id="downloadSvgBtn">Download SVG</button>
+          <button id="copyLinkBtn">Copy Link</button>
+          <button id="printQrBtn">Print Poster</button>
+        </div>
+      </div>
+    </div>
+    <div class="yvn-admin-tabpane" id="tab-settings">
+      <div class="yvn-panel-box">
+        <div class="yvn-toggle-row"><span>Campaign Enabled</span><button class="yvn-switch" id="campaignEnableSwitch"></button></div>
+        <div class="yvn-toggle-row"><span>Campaign End Date</span><input type="date" id="campaignEndDate" style="border:1px solid var(--blush-deep);border-radius:8px;padding:6px 10px;font-family:'Poppins';"></div>
+      </div>
+      <div class="yvn-panel-box yvn-danger-zone">
+        <h4 style="color:var(--red);">Reset Campaign</h4>
+        <p style="font-size:12px;color:var(--espresso-soft);margin-bottom:12px;">Restores all 50 rewards and clears winner history. This cannot be undone.</p>
+        <button id="resetCampaignBtn">Reset Full Campaign</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="yvn-toast" id="yvnToast"></div>
+
+<script>
+(function(){
+  const TIERS = [
+    { key:'t10', label:'10%', sub:'Birthday Treat', total:22, color:'#E8B4AE' },
+    { key:'t20', label:'20%', sub:'Birthday Treat', total:14, color:'#D89AA3' },
+    { key:'t30', label:'30%', sub:'Birthday Treat', total:8,  color:'#C98C97' },
+    { key:'t40', label:'40%', sub:'Birthday Treat', total:4,  color:'#B76E79' },
+    { key:'jackpot', label:'50%', sub:'JACKPOT', total:2, color:'#C9A66B' },
+  ];
+  const K = {
+    cfg:'yvn-campaign-config-v3', inv:'yvn-inventory-v3', winners:'yvn-winners-v3', scans:'yvn-scans-v3'
+  };
+  const ADMIN_PASS = 'yvnbday2026';
+  const STAFF_PASS = 'yvnstaff2026';
+  const deviceId = 'dev_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+  const ua = navigator.userAgent;
+
+  let inventory=null, config=null, winners=[], scans=[];
+  let spinning=false, myWinRecord=null, prizeChartRef=null, activityChartRef=null;
+
+  // ---------- storage helpers ----------
+  async function getJSON(key, shared, fallback){
+    try{ const r = await window.storage.get(key, shared); return JSON.parse(r.value); }
+    catch(e){ return fallback; }
+  }
+  async function setJSON(key, val, shared){
+    try{ await window.storage.set(key, JSON.stringify(val), shared); }catch(e){ console.error('storage set failed', key, e); }
+  }
+
+  function defaultInventory(){ const o={}; TIERS.forEach(t=>o[t.key]=t.total); return o; }
+  function defaultConfig(){ return { enabled:true, endDate:null }; }
+
+  async function loadAll(){
+    inventory = await getJSON(K.inv, true, defaultInventory());
+    config = await getJSON(K.cfg, true, defaultConfig());
+    winners = await getJSON(K.winners, true, []);
+    scans = await getJSON(K.scans, true, []);
+  }
+
+  function remainingTotal(){ return TIERS.reduce((s,t)=>s+(inventory[t.key]||0),0); }
+
+  function toast(msg){
+    const el = document.getElementById('yvnToast');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(()=>el.classList.remove('show'), 2200);
+  }
+
+  function genCode(){
+    return 'YVN-' + Math.floor(100000 + Math.random()*900000);
+  }
+
+  // ---------- personal "already spun" guard ----------
+  async function hasAlreadySpun(){
+    try{
+      const r = await window.storage.get('yvn-my-spin-v3', false);
+      return JSON.parse(r.value);
+    }catch(e){ return null; }
+  }
+  async function markSpun(record){
+    try{ await window.storage.set('yvn-my-spin-v3', JSON.stringify(record), false); }catch(e){}
+  }
+
+  // ---------- scan tracking ----------
+  async function recordScan(){
+    scans.push({ ts:Date.now(), deviceId, ua });
+    if(scans.length>1000) scans = scans.slice(-1000);
+    await setJSON(K.scans, scans, true);
+  }
+
+  // ---------- screens ----------
+  function showScreen(id){
+    ['screen-landing','screen-wheel','screen-claimed','screen-outofstock'].forEach(s=>{
+      document.getElementById(s).classList.toggle('hidden', s!==id);
+    });
+  }
+
+  function renderCountdown(){
+    const wrap = document.getElementById('yvnCountdownWrap');
+    if(!config.endDate){ wrap.innerHTML=''; return; }
+    const end = new Date(config.endDate + 'T23:59:59').getTime();
+    const now = Date.now();
+    const diff = end - now;
+    if(diff<=0){ wrap.innerHTML = '<div class="yvn-badge">Campaign has ended</div>'; return; }
+    const d = Math.floor(diff/86400000), h=Math.floor((diff%86400000)/3600000), m=Math.floor((diff%3600000)/60000);
+    wrap.innerHTML = `<div class="yvn-countdown">
+      <div><b>${d}</b><span>DAYS</span></div><div><b>${h}</b><span>HRS</span></div><div><b>${m}</b><span>MIN</span></div>
+    </div>`;
+  }
+
+  // ---------- wheel ----------
+  function renderWheel(){
+    const n = TIERS.length, sliceDeg = 360/n;
+    const stops = TIERS.map((t,i)=>`${t.color} ${i*sliceDeg}deg ${(i+1)*sliceDeg}deg`).join(',');
+    let labels = '';
+    TIERS.forEach((t,i)=>{
+      const mid = i*sliceDeg + sliceDeg/2;
+      labels += `<div style="position:absolute;top:50%;left:50%;width:0;height:0;transform:rotate(${mid}deg);">
+        <div style="position:absolute;top:-127px;left:-41px;width:82px;text-align:center;">
+          <span style="display:block;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:20px;color:#fff;text-shadow:0 1px 3px rgba(59,44,42,.4);">${t.label}</span>
+          <span style="display:block;font-size:10.5px;letter-spacing:1px;color:#fff;opacity:.92;font-family:'Poppins';font-weight:600;">${t.sub.toUpperCase()}</span>
+        </div></div>`;
+    });
+    document.getElementById('yvnWheelHost').innerHTML = `
+      <div class="yvn-wheel-wrap">
+        <svg class="yvn-pointer" viewBox="0 0 34 44" fill="none">
+          <path d="M17 44 L4 12 Q17 -4 30 12 Z" fill="url(#yvnPointerGrad)" stroke="#8a6d3f" stroke-width="1"/>
+          <defs><linearGradient id="yvnPointerGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6CFA0"/><stop offset="1" stop-color="#B76E79"/></linearGradient></defs>
+        </svg>
+        <div class="yvn-rim"><div class="yvn-rim-inner"><div class="yvn-wheel" id="yvnWheel" style="background:conic-gradient(${stops});">${labels}</div></div></div>
+        <div class="yvn-hub"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg></div>
+      </div>
+      <button class="yvn-cta" id="yvnSpinBtn" style="max-width:260px;">Spin the Wheel</button>
+    `;
+    document.getElementById('yvnSpinBtn').addEventListener('click', handleSpin);
+    updateStat();
+  }
+
+  function updateStat(){
+    document.getElementById('yvnStat').innerHTML = `<b>${remainingTotal()}</b> of 50 birthday rewards remaining`;
+  }
+
+  function pickWeightedTier(){
+    const available = TIERS.filter(t=>(inventory[t.key]||0)>0);
+    const total = available.reduce((s,t)=>s+inventory[t.key],0);
+    let r = Math.random()*total;
+    for(const t of available){ r-=inventory[t.key]; if(r<=0) return t; }
+    return available[available.length-1];
+  }
+
+  function launchConfetti(){
+    const c = document.getElementById('yvnConfetti'); c.innerHTML='';
+    const colors=['#B76E79','#E6CFA0','#D89AA3','#C9A66B','#F6D9D2'];
+    for(let i=0;i<26;i++){
+      const s=document.createElement('span');
+      s.style.left=(Math.random()*100)+'%';
+      s.style.background=colors[Math.floor(Math.random()*colors.length)];
+      s.style.animationDelay=(Math.random()*0.4)+'s';
+      s.style.borderRadius=Math.random()>0.5?'50%':'2px';
+      c.appendChild(s);
+    }
+  }
+
+  async function handleSpin(){
+    if(spinning) return;
+    if(!config.enabled){ toast('This campaign is currently paused.'); return; }
+    spinning = true;
+    const btn = document.getElementById('yvnSpinBtn');
+    btn.disabled = true; btn.textContent = 'Spinning…';
+
+    await loadAll();
+    if(remainingTotal()<=0){ spinning=false; showScreen('screen-outofstock'); return; }
+
+    const winner = pickWeightedTier();
+    const index = TIERS.findIndex(t=>t.key===winner.key);
+    const sliceDeg = 360/TIERS.length;
+    const targetMid = index*sliceDeg + sliceDeg/2;
+    const jitter = (Math.random()*0.5-0.25)*(sliceDeg*0.7);
+    const finalRotation = 5*360 + (360-targetMid) + jitter;
+    document.getElementById('yvnWheel').style.transform = `rotate(${finalRotation}deg)`;
+
+    inventory[winner.key] = Math.max(0,(inventory[winner.key]||0)-1);
+    await setJSON(K.inv, inventory, true);
+
+    const code = genCode();
+    const now = Date.now();
+    const record = { code, tierKey:winner.key, tierLabel: winner.key==='jackpot' ? 'JACKPOT 50% OFF' : (winner.label+' OFF'), deviceId, ua, ts:now, redeemed:false, redeemedAt:null };
+    winners.push(record);
+    await setJSON(K.winners, winners, true);
+    await markSpun(record);
+    myWinRecord = record;
+
+    setTimeout(()=>{
+      showWinModal(record);
+      spinning=false; updateStat();
+    }, 4300);
+  }
+
+  function showWinModal(record){
+    document.getElementById('yvnPrizeText').textContent = 'You won ' + record.tierLabel;
+    document.getElementById('yvnCodeText').textContent = record.code;
+    document.getElementById('yvnCodeDate').textContent = new Date(record.ts).toLocaleDateString();
+    document.getElementById('yvnCodeValid').textContent = 'Valid at this visit';
+    document.getElementById('yvnOverlay').classList.add('show');
+    launchConfetti();
+  }
+  window.yvnCloseModal = function(){ document.getElementById('yvnOverlay').classList.remove('show'); };
+
+  document.getElementById('yvnShareBtn').addEventListener('click', async ()=>{
+    const text = `I won ${myWinRecord.tierLabel} at You V Nails! Code: ${myWinRecord.code}`;
+    if(navigator.share){ try{ await navigator.share({ text }); }catch(e){} }
+    else { try{ await navigator.clipboard.writeText(text); toast('Copied to clipboard'); }catch(e){ toast(text); } }
+  });
+
+  document.getElementById('startSpinBtn').addEventListener('click', async ()=>{
+    await loadAll();
+    if(!config.enabled){ toast('This campaign is currently paused.'); return; }
+    if(remainingTotal()<=0){ showScreen('screen-outofstock'); return; }
+    const already = await hasAlreadySpun();
+    if(already && already.code){ myWinRecord = already; showScreen('screen-claimed'); return; }
+    showScreen('screen-wheel');
+    renderWheel();
+  });
+
+  document.getElementById('viewMyCodeBtn').addEventListener('click', ()=>{
+    if(myWinRecord) showWinModal(myWinRecord);
+  });
+
+  // ---------- staff redemption ----------
+  document.getElementById('staffBtn').addEventListener('click', ()=> openOverlay('staffGateOverlay'));
+  document.getElementById('staffGateCancel').addEventListener('click', ()=> closeOverlay('staffGateOverlay'));
+  document.getElementById('staffGateGo').addEventListener('click', ()=>{
+    const v = document.getElementById('staffPassInput').value;
+    if(v===STAFF_PASS){ closeOverlay('staffGateOverlay'); document.getElementById('staffPassInput').value=''; openOverlay('staffPanelOverlay'); }
+    else toast('Incorrect passcode');
+  });
+  document.getElementById('staffPanelClose').addEventListener('click', ()=> closeOverlay('staffPanelOverlay'));
+  document.getElementById('redeemCheckBtn').addEventListener('click', async ()=>{
+    await loadAll();
+    const code = document.getElementById('redeemCodeInput').value.trim().toUpperCase();
+    const rec = winners.find(w=>w.code===code);
+    const box = document.getElementById('redeemResult');
+    if(!rec){ box.innerHTML = `<div class="yvn-result notfound">No reward found for this code.</div>`; return; }
+    if(rec.redeemed){
+      box.innerHTML = `<div class="yvn-result used">Already redeemed on ${new Date(rec.redeemedAt).toLocaleString()}.</div>`;
+      return;
+    }
+    box.innerHTML = `<div class="yvn-result valid">Valid — ${rec.tierLabel}. <br><button style="margin-top:10px;padding:9px 16px;border-radius:10px;border:none;color:#fff;background:var(--green);cursor:pointer;font-family:'Poppins';font-weight:600;" id="confirmRedeemBtn">Mark Redeemed</button></div>`;
+    document.getElementById('confirmRedeemBtn').addEventListener('click', async ()=>{
+      rec.redeemed = true; rec.redeemedAt = Date.now();
+      await setJSON(K.winners, winners, true);
+      box.innerHTML = `<div class="yvn-result valid">Redeemed successfully!</div>`;
+      toast('Reward marked redeemed');
+    });
+  });
+
+  // ---------- admin ----------
+  let logoTaps=0, logoTapTimer=null;
+  document.getElementById('yvnLogo').addEventListener('click', ()=>{
+    logoTaps++; clearTimeout(logoTapTimer);
+    logoTapTimer = setTimeout(()=>logoTaps=0, 1500);
+    if(logoTaps>=5){ logoTaps=0; openOverlay('adminGateOverlay'); }
+  });
+  document.getElementById('adminBtn').addEventListener('click', ()=> openOverlay('adminGateOverlay'));
+  document.getElementById('adminGateCancel').addEventListener('click', ()=> closeOverlay('adminGateOverlay'));
+  document.getElementById('adminGateGo').addEventListener('click', async ()=>{
+    const v = document.getElementById('adminPassInput').value;
+    if(v===ADMIN_PASS){
+      closeOverlay('adminGateOverlay'); document.getElementById('adminPassInput').value='';
+      await openAdmin();
+    } else toast('Incorrect passcode');
+  });
+  document.getElementById('adminCloseBtn').addEventListener('click', ()=> closeOverlay('adminOverlay'));
+
+  document.querySelectorAll('.yvn-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.yvn-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.yvn-admin-tabpane').forEach(p=>p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-'+tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  document.getElementById('darkModeToggle').addEventListener('click', ()=>{
+    document.getElementById('adminOverlay').classList.toggle('dark');
+  });
+
+  function openOverlay(id){ document.getElementById(id).classList.add('show'); }
+  function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
+
+  async function openAdmin(){
+    await loadAll();
+    renderOverview();
+    renderInventoryTab();
+    renderWinnersTab();
+    renderQrTab();
+    renderSettingsTab();
+    openOverlay('adminOverlay');
+  }
+
+  function parseUA(ua){
+    const isMobile = /Mobi|Android|iPhone|iPad/.test(ua);
+    let browser = 'Other';
+    if(/Chrome/.test(ua) && !/Edg/.test(ua)) browser='Chrome';
+    else if(/Safari/.test(ua) && !/Chrome/.test(ua)) browser='Safari';
+    else if(/Firefox/.test(ua)) browser='Firefox';
+    else if(/Edg/.test(ua)) browser='Edge';
+    let os = 'Other';
+    if(/iPhone|iPad/.test(ua)) os='iOS';
+    else if(/Android/.test(ua)) os='Android';
+    else if(/Windows/.test(ua)) os='Windows';
+    else if(/Mac/.test(ua)) os='macOS';
+    return { device: isMobile?'Mobile':'Desktop', browser, os };
+  }
+
+  function renderOverview(){
+    const totalScans = scans.length;
+    const uniqueDevices = new Set(scans.map(s=>s.deviceId)).size;
+    const totalSpins = winners.length;
+    const conv = totalScans ? Math.round((totalSpins/totalScans)*100) : 0;
+    const claimed = 50 - remainingTotal();
+
+    document.getElementById('overviewStats').innerHTML = [
+      ['QR Scans', totalScans], ['Unique Visitors', uniqueDevices], ['Total Spins', totalSpins],
+      ['Conversion', conv+'%'], ['Rewards Claimed', claimed+' / 50'], ['Remaining', remainingTotal()]
+    ].map(([lbl,num])=>`<div class="yvn-stat-card"><div class="num">${num}</div><div class="lbl">${lbl}</div></div>`).join('');
+
+    const ctx = document.getElementById('prizeChart').getContext('2d');
+    if(prizeChartRef) prizeChartRef.destroy();
+    if(window.Chart){
+      prizeChartRef = new Chart(ctx, {
+        type:'doughnut',
+        data:{ labels: TIERS.map(t=>t.label+' '+t.sub), datasets:[{ data: TIERS.map(t=>t.total-inventory[t.key]), backgroundColor: TIERS.map(t=>t.color) }] },
+        options:{ plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:10} } } } }
+      });
+    }
+
+    const now = Date.now();
+    const buckets = new Array(24).fill(0);
+    winners.forEach(w=>{ const hAgo = Math.floor((now-w.ts)/3600000); if(hAgo>=0 && hAgo<24) buckets[23-hAgo]++; });
+    const actx = document.getElementById('activityChart').getContext('2d');
+    if(activityChartRef) activityChartRef.destroy();
+    if(window.Chart){
+      activityChartRef = new Chart(actx, {
+        type:'bar',
+        data:{ labels: buckets.map((_,i)=> (23-i)+'h ago'), datasets:[{ label:'Spins', data:buckets, backgroundColor:'#B76E79', borderRadius:4 }] },
+        options:{ plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ font:{size:8} } }, y:{ beginAtZero:true, ticks:{ stepSize:1 } } } }
+      });
+    }
+
+    const today = new Date().toDateString();
+    const todays = winners.filter(w=> new Date(w.ts).toDateString()===today).slice(-8).reverse();
+    document.getElementById('todayWinners').innerHTML = todays.length ? todays.map(w=>`
+      <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px dashed #eadfda;">
+        <span>${w.code}</span><span>${w.tierLabel}</span><span>${new Date(w.ts).toLocaleTimeString()}</span>
+      </div>`).join('') : `<div class="yvn-empty">No winners yet today.</div>`;
+  }
+
+  function renderInventoryTab(){
+    document.getElementById('inventoryBars').innerHTML = TIERS.map(t=>{
+      const left = inventory[t.key]; const pct = Math.round((left/t.total)*100);
+      return `<div class="yvn-bar-row"><span class="lbl">${t.label} ${t.sub}</span><div class="yvn-bar-track"><div class="yvn-bar-fill" style="width:${pct}%;"></div></div><span class="num">${left} / ${t.total}</span></div>`;
+    }).join('');
+
+    const devCounts={}, browCounts={};
+    winners.forEach(w=>{ const p=parseUA(w.ua||''); devCounts[p.device]=(devCounts[p.device]||0)+1; browCounts[p.browser]=(browCounts[p.browser]||0)+1; });
+    const rows = (obj)=>Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="yvn-bar-row"><span class="lbl">${k}</span><div class="yvn-bar-track"><div class="yvn-bar-fill" style="width:${Math.min(100,v*10)}%;"></div></div><span class="num">${v}</span></div>`).join('');
+    document.getElementById('deviceStats').innerHTML = `<div style="margin-bottom:14px;"><b style="font-size:12px;">Devices</b>${rows(devCounts) || '<div class="yvn-empty">No data yet</div>'}</div><div><b style="font-size:12px;">Browsers</b>${rows(browCounts) || '<div class="yvn-empty">No data yet</div>'}</div>`;
+  }
+
+  function renderWinnersTable(filter){
+    const rows = winners.slice().reverse().filter(w=>{
+      if(!filter) return true;
+      const f=filter.toLowerCase();
+      return w.code.toLowerCase().includes(f) || w.tierLabel.toLowerCase().includes(f);
+    });
+    const table = document.getElementById('winnersTable');
+    if(!rows.length){ table.innerHTML = `<tr><td class="yvn-empty">No winners match your search.</td></tr>`; return; }
+    table.innerHTML = `<tr><th>Code</th><th>Reward</th><th>Date</th><th>Status</th></tr>` + rows.map(w=>`
+      <tr><td>${w.code}</td><td>${w.tierLabel}</td><td>${new Date(w.ts).toLocaleString()}</td>
+      <td><span class="yvn-pill ${w.redeemed?'redeemed':'pending'}">${w.redeemed?'Redeemed':'Pending'}</span></td></tr>`).join('');
+  }
+  function renderWinnersTab(){
+    renderWinnersTable('');
+    document.getElementById('winnerSearch').oninput = (e)=> renderWinnersTable(e.target.value);
+    document.getElementById('exportCsvBtn').onclick = ()=>{
+      const header = 'Code,Reward,Timestamp,Redeemed,RedeemedAt\n';
+      const rows = winners.map(w=>`${w.code},${w.tierLabel},${new Date(w.ts).toISOString()},${w.redeemed},${w.redeemedAt?new Date(w.redeemedAt).toISOString():''}`).join('\n');
+      const blob = new Blob([header+rows], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='you-v-nails-winners.csv'; a.click();
+      URL.revokeObjectURL(url);
+    };
+  }
+
+  function renderQrTab(){
+    const link = location.href;
+    document.getElementById('campaignLinkText').textContent = link;
+    const target = document.getElementById('yvnQrTarget');
+    target.innerHTML = '';
+    if(window.QRCode){
+      new QRCode(target, { text: link, width:220, height:220, colorDark:'#3B2C2A', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.H });
+    } else {
+      target.innerHTML = '<div class="yvn-empty">QR library unavailable — copy the link below instead.</div>';
+    }
+    document.getElementById('copyLinkBtn').onclick = async ()=>{
+      try{ await navigator.clipboard.writeText(link); toast('Link copied'); }catch(e){ toast(link); }
+    };
+    document.getElementById('printQrBtn').onclick = ()=>{
+      const w = window.open('', '_blank');
+      w.document.write(`<html><body style="text-align:center;font-family:sans-serif;padding:40px;">
+        <h2>You V Nails &middot; Birthday Spin &amp; Win</h2>
+        <p>Scan to spin and win up to 50% OFF!</p>
+        ${document.getElementById('yvnQrTarget').innerHTML}
+        <p style="font-size:11px;color:#888;">${link}</p>
+      </body></html>`);
+      w.document.close(); w.print();
+    };
+    document.getElementById('downloadPngBtn').onclick = ()=>{
+      const canvas = target.querySelector('canvas');
+      if(!canvas){ toast('QR not ready yet'); return; }
+      const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download='you-v-nails-qr.png'; a.click();
+    };
+    document.getElementById('downloadSvgBtn').onclick = ()=>{
+      const canvas = target.querySelector('canvas');
+      if(!canvas){ toast('QR not ready yet'); return; }
+      const dataUrl = canvas.toDataURL('image/png');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><image href="${dataUrl}" width="${canvas.width}" height="${canvas.height}"/></svg>`;
+      const blob = new Blob([svg], {type:'image/svg+xml'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='you-v-nails-qr.svg'; a.click();
+      URL.revokeObjectURL(url);
+    };
+  }
+
+  function renderSettingsTab(){
+    const sw = document.getElementById('campaignEnableSwitch');
+    sw.classList.toggle('on', !!config.enabled);
+    sw.onclick = async ()=>{
+      config.enabled = !config.enabled;
+      sw.classList.toggle('on', config.enabled);
+      await setJSON(K.cfg, config, true);
+      toast(config.enabled ? 'Campaign enabled' : 'Campaign paused');
+    };
+    const dateInput = document.getElementById('campaignEndDate');
+    dateInput.value = config.endDate || '';
+    dateInput.onchange = async ()=>{ config.endDate = dateInput.value || null; await setJSON(K.cfg, config, true); toast('End date updated'); renderCountdown(); };
+
+    document.getElementById('resetCampaignBtn').onclick = async ()=>{
+      if(!confirm('Reset the full 50-reward campaign and clear all winner history? This cannot be undone.')) return;
+      inventory = defaultInventory(); winners = []; scans = [];
+      await setJSON(K.inv, inventory, true);
+      await setJSON(K.winners, winners, true);
+      await setJSON(K.scans, scans, true);
+      toast('Campaign reset');
+      renderOverview(); renderInventoryTab(); renderWinnersTab();
+    };
+  }
+
+  // ---------- init ----------
+  async function init(){
+    await loadAll();
+    await recordScan();
+    renderCountdown();
+    setInterval(renderCountdown, 60000);
+
+    if(!config.enabled){
+      showScreen('screen-landing');
+      document.getElementById('startSpinBtn').textContent = 'Campaign Paused';
+      document.getElementById('startSpinBtn').disabled = true;
+      return;
+    }
+    if(remainingTotal()<=0){ showScreen('screen-outofstock'); return; }
+    const already = await hasAlreadySpun();
+    if(already && already.code){ myWinRecord = already; showScreen('screen-claimed'); return; }
+    showScreen('screen-landing');
+  }
+  init();
+})();
+</script>
